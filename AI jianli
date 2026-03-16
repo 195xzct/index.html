@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>发布职位 - AI评估规则配置</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    body {
+      background-color: #f5f7fa;
+      color: #333;
+    }
+    a { text-decoration: none; color: inherit; }
+
+    /* 整体布局 */
+    .app {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 左侧侧边栏 */
+    .sidebar {
+      width: 64px;
+      background: #21252b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-top: 12px;
+      color: #fff;
+    }
+    .sidebar .logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      margin-bottom: 24px;
+    }
+    .sidebar-nav {
+      flex: 1;
+      width: 100%;
+    }
+    .sidebar-item {
+      cursor: pointer;
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .sidebar-item.active::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 20px;
+      background: #3b82f6;
+      border-radius: 0 3px 3px 0;
+    }
+    .sidebar-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .sidebar-footer {
+      padding: 12px 0 16px;
+    }
+    .sidebar-footer .gear {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    /* 主体区域 */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 顶部栏 */
+    .topbar {
+      height: 56px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      z-index: 2;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+    .topbar-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-right: 24px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: #f5f7fa;
+      border-radius: 999px;
+      padding: 4px 12px;
+      width: 320px;
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      margin-left: 4px;
+      font-size: 12px;
+      width: 100%;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .btn-primary {
+      background: #3b82f6;
+      border-radius: 999px;
+      padding: 6px 14px;
+      color: #fff;
+      border: none;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+    .btn-ghost {
+      border-radius: 999px;
+      padding: 6px 14px;
+      color: #3b82f6;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .topbar-icon {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: #e5e7eb;
+    }
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: #facc15;
+      margin-left: 4px;
+    }
+
+    /* 步骤条 */
+    .stepper {
+      background: #fff;
+      padding: 12px 24px 8px;
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 12px;
+    }
+    .stepper-step {
+      display: flex;
+      align-items: center;
+      color: #9ca3af;
+      margin-right: 32px;
+    }
+    .stepper-step-number {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      margin-right: 6px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+    }
+    .stepper-step.active .stepper-step-number {
+      background: #3b82f6;
+      color: #fff;
+      border-color: #2563eb;
+    }
+    .stepper-step.active {
+      color: #111827;
+      font-weight: 500;
+    }
+
+    /* 内容区域 */
+    .content {
+      flex: 1;
+      display: flex;
+      padding: 16px 24px;
+      gap: 16px;
+      overflow: auto;
+    }
+
+    .panel {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+      padding: 16px 18px;
+    }
+
+    /* 左侧配置面板 */
+    .config-panel {
+      flex: 3;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .panel-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .panel-subtitle {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .rule-group {
+      border: 1px solid #e5e7eb;
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .rule-group-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .rule-group-title {
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .rule-group-desc {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+    .tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      color: #6b7280;
+      background: #f9fafb;
+      margin-left: 4px;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      margin-top: 6px;
+      gap: 10px;
+      font-size: 12px;
+    }
+    .form-row label {
+      min-width: 60px;
+      color: #4b5563;
+    }
+    .form-row input[type="number"],
+    .form-row input[type="text"],
+    .form-row select {
+      border: 1px solid #d1d5db;
+      border-radius: 4px;
+      padding: 4px 6px;
+      font-size: 12px;
+      outline: none;
+      min-width: 60px;
+    }
+    .form-row input[type="number"]::-webkit-outer-spin-button,
+    .form-row input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .form-row input[type="range"] {
+      flex: 1;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid #e5e7eb;
+      background: #f9fafb;
+      color: #4b5563;
+    }
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #22c55e;
+      margin-right: 4px;
+    }
+
+    .divider {
+      height: 1px;
+      background: #e5e7eb;
+      margin: 8px 0;
+    }
+
+    .btn-link {
+      border: none;
+      background: transparent;
+      color: #3b82f6;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .footer-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #e5e7eb;
+      margin-top: 4px;
+    }
+
+    /* 右侧预览面板 */
+    .preview-panel {
+      flex: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .score-card {
+      border-radius: 8px;
+      background: radial-gradient(circle at top left, #eff6ff, #ffffff);
+      padding: 14px 16px;
+      border: 1px solid #dbeafe;
+    }
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .score-title {
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .resume-label {
+      font-size: 11px;
+      color: #6b7280;
+    }
+    .score-main {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .score-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 999px;
+      border: 6px solid #3b82f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: #fff;
+    }
+    .score-circle-inner {
+      text-align: center;
+    }
+    .score-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #111827;
+    }
+    .score-label {
+      font-size: 11px;
+      color: #6b7280;
+    }
+    .score-star {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #111827;
+      color: #facc15;
+    }
+    .score-detail {
+      flex: 1;
+      font-size: 11px;
+      color: #4b5563;
+    }
+    .score-detail-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+    .score-detail-bar {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .score-detail-bar-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      width: 60%;
+    }
+
+    .preview-section-title {
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .preview-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+    .preview-table th,
+    .preview-table td {
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+      padding: 4px 2px;
+    }
+    .preview-table th {
+      color: #6b7280;
+      font-weight: 500;
+    }
+    .preview-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid #bbf7d0;
+      background: #ecfdf3;
+      color: #166534;
+      font-size: 10px;
+    }
+
+    /* 小提示 */
+    .hint {
+      font-size: 10px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    /* 开关 */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 32px;
+      height: 16px;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #d1d5db;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 12px;
+      width: 12px;
+      left: 2px;
+      bottom: 2px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+    .switch input:checked + .slider {
+      background-color: #3b82f6;
+    }
+    .switch input:checked + .slider:before {
+      transform: translateX(16px);
+    }
+
+    /* 星级展示 */
+    .stars {
+      color: #facc15;
+      font-size: 13px;
+    }
+    .stars span {
+      color: #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- 左侧侧边栏 -->
+  <div class="sidebar">
+    <div class="logo"></div>
+    <div class="sidebar-nav">
+      <div class="sidebar-item active">
+        <div class="sidebar-icon"></div>
+      </div>
+      <div class="sidebar-item">
+        <div class="sidebar-icon"></div>
+      </div>
+      <div class="sidebar-item">
+        <div class="sidebar-icon"></div>
+      </div>
+      <div class="sidebar-item下面是一个单页高保真、可交互的原型（纯前端 HTML/CSS/JS，无依赖），整体布局和配色尽量贴近你给的截图风格：左侧深色导航栏、顶部蓝色操作区、中间四步流程+AI评估规则配置表单，并提供星级匹配度 + 百分制综合评分的实时预览，可用于真实评估逻辑的原型验证。
+
+你可以直接将以下内容保存为 `ai-rule-config.html` 后在浏览器中打开体验交互。
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>发布职位 - AI评估规则配置</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Microsoft YaHei", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background-color: #f5f7fb;
+      color: #333;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .layout {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 左侧导航栏 */
+    .sider {
+      width: 64px;
+      background-color: #1f2933;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0;
+    }
+
+    .sider-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1c93ff, #5b8dff);
+      margin-bottom: 24px;
+    }
+
+    .sider-menu {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      font-size: 18px;
+    }
+
+    .sider-menu-item {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #9aa5b1;
+      cursor: pointer;
+    }
+
+    .sider-menu-item.active {
+      background-color: #1c93ff;
+      color: #fff;
+    }
+
+    .sider-footer {
+      margin-top: auto;
+      margin-bottom: 8px;
+      color: #9aa5b1;
+      font-size: 18px;
+    }
+
+    /* 主体 */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #f5f7fb;
+    }
+
+    /* 顶部栏 */
+    .header {
+      height: 56px;
+      background-color: #ffffff;
+      box-shadow: 0 1px 4px rgba(15, 35, 52, 0.08);
+      display: flex;
+      align-items: center;
+      padding: 0 24px;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-right: 24px;
+    }
+
+    .header-btn {
+      padding: 6px 14px;
+      border-radius: 4px;
+      background-color: #1c93ff;
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      margin-right: 12px;
+    }
+
+    .header-search {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      max-width: 420px;
+      margin: 0 24px;
+    }
+
+    .header-search input {
+      flex: 1;
+      height: 30px;
+      border-radius: 15px;
+      border: 1px solid #e1e5ee;
+      padding: 0 14px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .header-search-btn {
+      margin-left: 6px;
+      padding: 6px 12px;
+      border-radius: 15px;
+      background-color: #1c93ff;
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #333;
+    }
+
+    .header-tag {
+      border-radius: 15px;
+      border: 1px dashed #1c93ff;
+      padding: 4px 10px;
+      color: #1c93ff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .header-icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid #e1e5ee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #66748a;
+      font-size: 14px;
+    }
+
+    .header-user {
+      display: flex;
+      align-items: center;
+      margin-left: 10px;
+      cursor: pointer;
+    }
+
+    .header-user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: #f7d24c;
+      margin-right: 6px;
+    }
+
+    /* 内容区域 */
+    .content {
+      flex: 1;
+      padding: 16px 24px;
+      overflow: auto;
+    }
+
+    /* 步骤条 */
+    .steps {
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+      padding: 8px 0;
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      font-size: 13px;
+      color: #9aa5b1;
+      margin-right: 40px;
+    }
+
+    .step-index {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #d3d9e6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 8px;
+      font-size: 12px;
+      background-color: #fff;
+    }
+
+    .step-item.active .step-index {
+      border-color: #1c93ff;
+      background-color: #1c93ff;
+      color: #fff;
+    }
+
+    .step-item.active .step-label-main {
+      color: #1c93ff;
+    }
+
+    .step-label {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .step-label-main {
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .step-label-sub {
+      font-size: 12px;
+      color: #c0c4d2;
+    }
+
+    /* 页面布局：左规则配置 + 右预览 */
+    .panel {
+      display: grid;
+      grid-template-columns: 2fr 1.4fr;
+      gap: 16px;
+      height: calc(100% - 56px);
+      min-height: 520px;
+    }
+
+    .card {
+      background-color: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 1px 4px rgba(15, 35, 52, 0.06);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-title-tag {
+      font-size: 11px;
+      color: #1c93ff;
+      background-color: rgba(28, 147, 255, 0.08);
+      border-radius: 10px;
+      padding: 2px 8px;
+    }
+
+    .card-subtitle {
+      font-size: 12px;
+      color: #9aa5b1;
+    }
+
+    .card-tools {
+      display: flex;
+      gap: 8px;
+      font-size: 12px;
+      color: #1c93ff;
+    }
+
+    .card-tools span {
+      cursor: pointer;
+    }
+
+    .divider {
+      height: 1px;
+      background-color: #f0f2f7;
+      margin-bottom: 10px;
+    }
+
+    /* 规则配置 Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #f0f2f7;
+      margin-bottom: 12px;
+      padding-bottom: 2px;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .tab-item {
+      padding: 4px 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      color: #66748a;
+    }
+
+    .tab-item.active {
+      background-color: #1c93ff;
+      color: #fff;
+    }
+
+    .rule-section {
+      flex: 1;
+      overflow: auto;
+      padding-right: 4px;
+    }
+
+    .rule-group {
+      margin-bottom: 14px;
+      padding: 10px 10px 10px 12px;
+      border-radius: 4px;
+      background-color: #f8fafc;
+      border: 1px solid transparent;
+      transition: border-color 0.2s;
+    }
+
+    .rule-group:hover {
+      border-color: #c5d4f5;
+    }
+
+    .rule-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .rule-group-title {
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rule-tag {
+      font-size: 11px;
+      color: #9aa5b1;
+      border-radius: 10px;
+      border: 1px solid #e1e5ee;
+      padding: 1px 6px;
+    }
+
+    .rule-weight {
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      color: #66748a;
+      gap: 6px;
+    }
+
+    .rule-weight span.weight-value {
+      font-weight: 600;
+      color: #1c93ff;
+    }
+
+    .rule-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1.5fr 1.5fr;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .rule-row label {
+      color: #66748a;
+    }
+
+    select,
+    input[type="number"],
+    input[type="text"] {
+      width: 100%;
+      height: 28px;
+      border-radius: 4px;
+      border: 1px solid #e1e5ee;
+      padding: 0 8px;
+      font-size: 12px;
+      outline: none;
+      background-color: #fff;
+    }
+
+    input[type="range"] {
+      width: 120px;
+      accent-color: #1c93ff;
+      cursor: pointer;
+    }
+
+    .rule-row-desc {
+      grid-column: 1 / 4;
+      font-size: 11px;
+      color: #9aa5b1;
+      margin-top: 2px;
+    }
+
+    .rule-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 12px;
+      color: #66748a;
+    }
+
+    .rule-footer-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badge-soft {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid #e1e5ee;
+      font-size: 11px;
+      color: #9aa5b1;
+    }
+
+    .link-text {
+      color: #1c93ff;
+      cursor: pointer;
+    }
+
+    .total-weight {
+      font-size: 12px;
+      color: #66748a;
+    }
+
+    .total-weight span {
+      font-weight: 600;
+      color: #1c93ff;
+    }
+
+    .rule-summary {
+      font-size: 11px;
+      color: #9aa5b1;
+      margin-top: 4px;
+    }
+
+    /* 右侧预览 & 测试 */
+    .preview-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .preview-main {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .preview-body {
+      display: grid;
+      grid-template-rows: auto auto;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .preview-top {
+      display: grid;
+      grid-template-columns: 1.3fr 1.6fr;
+      gap: 12px;
+    }
+
+    .preview-meta {
+      border-radius: 4px;
+      background-color: #f8fafc;
+      padding: 10px 12px;
+      border: 1px solid #eef2ff;
+    }
+
+    .preview-meta-title {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .preview-meta-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 2px;
+      color: #66748a;
+    }
+
+    .preview-meta-row span.value {
+      font-weight: 500;
+      color: #333;
+    }
+
+    .preview-score-box {
+      border-radius: 4px;
+      background: linear-gradient(135deg, #1c93ff 0%, #5b8dff 55%, #8b9dff 100%);
+      padding: 12px 14px;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-score-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .preview-score-title {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .preview-score-tag {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      background-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .preview-score-meta {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+
+    .preview-score-main {
+      display: flex;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .score-circle {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.4);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 14px;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.35), transparent 60%);
+    }
+
+    .score-circle-inner {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+    }
+
+    .score-circle-inner span.main {
+      font-size: 20px;
+      line-height: 1;
+    }
+
+    .score-circle-inner span.sub {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    .score-detail {
+      flex: 1;
+      font-size: 11px;
+    }
+
+    .score-bar-wrap {
+      margin-top: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+
+    .score-bar-inner {
+      height: 100%;
+      border-radius: inherit;
+      background-color: #f7d24c;
+      width: 72%;
+      transition: width 0.25s ease;
+    }
+
+    .score-tags-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+
+    .score-chip {
+      font-size: 11px;
+      border-radius: 999px;
+      padding: 2px 8px;
+      background-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .preview-bottom {
+      display: grid;
+      grid-template-columns: 1.1fr 1.3fr;
+      gap: 12px;
+    }
+
+    .preview-stars-card {
+      border-radius: 4px;
+      background-color: #f8fafc;
+      padding: 10px 12px;
+      border: 1px solid #eef2ff;
+    }
+
+    .preview-stars-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+
+    .star-display {
+      font-size: 18px;
+      color: #f7b500;
+      letter-spacing: 1px;
+    }
+
+    .star-display span.inactive {
+      color: #d0d5e5;
+    }
+
+    .preview-stars-desc {
+      font-size: 11px;
+      color: #9aa5b1;
+      margin-top: 4px;
+    }
+
+    .preview-log-card {
+      border-radius: 4px;
+      background-color: #fdfdfd;
+      padding: 10px 12px;
+      border: 1px solid #f0f2f7;
+    }
+
+    .preview-log-list {
+      margin-top: 4px;
+      font-size: 11px;
+      color: #66748a;
+      max-height: 76px;
+      overflow: auto;
+    }
+
+    .preview-log-item {
+      margin-bottom: 3px;
+    }
+
+    /* 右侧 - 测试输入区域 */
+    .test-card {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 4px;
+      background-color: #f8fafc;
+      border: 1px dashed #d0d7f1;
+      font-size: 12px;
+    }
+
+    .test-row {
+      display: grid;
+      grid-template-columns: 1.2fr 1.4fr 1.4fr;
+      gap: 10px;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .test-row label {
+      font-size: 12px;
+      color: #66748a;
+    }
+
+    .test-tips {
+      font-size: 11px;
+      color: #9aa5b1;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: none;
+      background-color: #1c93ff;
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-link {
+      border: none;
+      background: none;
+      color: #1c93ff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-primary:active,
+    .btn-link:active {
+      opacity: 0.86;
+    }
+
+    /* 底部按钮区 */
+    .footer-actions {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 10px;
+      margin-top: 4px;
+      border-top: 1px solid #f0f2f7;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .btn-plain {
+      padding: 5px 12px;
+      border-radius: 4px;
+      border: 1px solid #e1e5ee;
+      background-color: #fff;
+      cursor: pointer;
+      font-size: 12px;
+      color: #66748a;
+    }
+
+    .btn-ghost-blue {
+      padding: 5px 12px;
+      border-radius: 4px;
+      border: 1px solid #1c93ff;
+      background-color: rgba(28, 147, 255, 0.06);
+      cursor: pointer;
+      font-size: 12px;
+      color: #1c93ff;
+    }
+
+    .btn-solid-blue {
+      padding: 5px 16px;
+      border-radius: 4px;
+      border: none;
+      background-color: #1c93ff;
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-plain:active,
+    .btn-ghost-blue:active,
+    .btn-solid-blue:active {
+      opacity: 0.9;
+    }
+
+    /* 滚动条优化 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background-color: rgba(0, 0, 0, 0.18);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background-color: transparent;
+    }
+
+    @media (max-width: 1200px) {
+      .panel {
+        grid-template-columns: 1.8fr 1.6fr;
+      }
+    }
+
+    @media (max-width: 1024px) {
+      .panel {
+        grid-template-columns: 1fr;
+        grid-auto-rows: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+  <!-- 左侧导航 -->
+  <div class="sider">
+    <div class="sider-logo"></div>
+    <div class="sider-menu">
+      <div class="sider-menu-item active" title="发布职位">📄</div>
+      <div class="sider-menu-item" title="沟通管理">💬</div>
+      <div class="sider-menu-item" title="候选人库">👤</div>
+      <div class="sider-menu-item" title="职位管理">💼</div>
+      <div class="sider-menu-item" title="数据报表">📊</div>
+      <div class="sider-menu-item" title="素材管理">🖼</div>
+    </div>
+    <div class="sider-footer" title="系统设置">⚙</div>
+  </div>
+
+  <!-- 主体 -->
+  <div class="main">
+    <!-- 顶部栏 -->
+    <div class="header">
+      <div class="header-title">发布职位</div>
+      <div class="header-btn">发布职位</div>
+      <div class="header-search">
+        <input placeholder="全局搜索，请输入关键字" />
+        <div class="header-search-btn">搜索</div>
+      </div>
+      <div class="header-actions">
+        <div class="header-tag">+ 添加职位/简历</div>
+        <div class="header-icon-btn" title="帮助中心">?</div>
+        <div class="header-icon-btn" title="通知">🔔</div>
+        <div class="header-icon-btn" title="主题">☼</div>
+        <div class="header-icon-btn" title="语言">中</div>
+        <div class="header-user">
+          <div class="header-user-avatar"></div>
+          <span>招聘官</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 内容 -->
+    <div class="content">
+      <!-- 步骤条 -->
+      <div class="steps">
+        <div class="step-item">
+          <div class="step-index">1</div>
+          <div class="step-label">
+            <span class="step-label-main">职位信息</span>
+            <span class="step-label-sub">Job Info</span>
+          </div>
+        </div>
+        <div class="step-item active">
+          <div class="step-index">2</div>
+          <div class="step-label">
+            <span class="step-label-main">AI评估规则配置</span>
+            <span class="step-label-sub">AI Rule Config</span>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-index">3</div>
+          <div class="step-label">
+            <span class="step-label-main">AI 面试设置</span>
+            <span class="step-label-sub">AI Interview</span>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-index">4</div>
+          <div class="step-label">
+            <span class="step-label-main">招聘渠道设置</span>
+            <span class="step-label-sub">Channel Config</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主面板 -->
+      <div class="panel">
+        <!-- 左：规则配置 -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <span>AI评估规则配置</span>
+                <span class="card-title-tag">用于该职位的简历自动评估</span>
+              </div>
+              <div class="card-subtitle">
+                支持星级匹配度与百分制综合评分，请根据职位画像配置基础规则、加减分项与阈值。
+              </div>
+            </div>
+            <div class="card-tools">
+              <span>从职位画像一键生成</span>
+              <span>|</span>
+              <span>从历史职位复用</span>
+            </div>
+          </div>
+          <div class="divider"></div>
+
+          <!-- Tabs -->
+          <div class="tabs">
+            <div class="tab-item active">基础匹配规则</div>
+            <div class="tab-item">加/扣分规则</div>
+            <div class="tab-item">通过/淘汰阈值</div>
+          </div>
+
+          <!-- 规则内容 -->
+          <div class="rule-section" id="ruleSection">
+            <!-- 学历 -->
+            <div class="rule-group" data-key="education">
+              <div class="rule-group-header">
+                <div class="rule-group-title">
+                  <span>学历要求</span>
+                  <span class="rule-tag">硬性条件 · 必须满足</span>
+                </div>
+                <div class="rule-weight">
+                  权重
+                  <span class="weight-value" data-weight-display="education">25%</span>
+                  <input type="range" min="5" max="40" step="1" value="25" data-weight-input="education" />
+                </div>
+              </div>
+              <div class="rule-row">
+                <label>最低学历</label>
+                <select data-field="education.minDegree">
+                  <option value="专科">专科</option>
+                  <option value="本科" selected>本科</option>
+                  <option value="硕士">硕士</option>
+                  <option value="博士">博士</option>
+                </select>
+
+                <label>优先学历</label>
+                <select data-field="education.preferDegree">
+                  <option value="不限">不限</option>
+                  <option value="本科" selected>本科</option>
+                  <option value="硕士">硕士</option>
+                  <option value="博士">博士</option>
+                </select>
+
+                <label>学历不符处理</label>
+                <select data-field="education.failStrategy">
+                  <option value="强制淘汰" selected>强制淘汰</option>
+                  <option value="扣减得分">扣减得分</option>
+                  <option value="人工确认">标记人工确认</option>
+                </select>
+              </div>
+              <div class="rule-row-desc">
+                当候选人学历低于最低学历时，可直接判定不通过；学历越高得分越高，优先学历及以上可获得满分。
+              </div>
+            </div>
+
+            <!-- 工作年限 -->
+            <div class="rule-group" data-key="experience">
+              <div class="rule-group-header">
+                <div class="rule-group-title">
+                  <span>工作年限</span>
+                  <span class="rule-tag">硬性条件 · 建议满足</span>
+                </div>
+                <div class="rule-weight">
+                  权重
+                  <span class="weight-value" data-weight-display="experience">20%</span>
+                  <input type="range" min="5" max="35" step="1" value="20" data-weight-input="experience" />
+                </div>
+              </div>
+              <div class="rule-row">
+                <label>最低年限</label>
+                <input type="number" min="0" value="3" data-field="experience.minYears" />
+
+                <label>最佳区间（年）</label>
+                <input type="text" value="3-7" data-field="experience.bestRange" />
+
+                <label>年限不符处理</label>
+                <select data-field="experience.failStrategy">
+                  <option value="线性扣分" selected>线性扣分</option>
+                  <option value="强制淘汰">强制淘汰</option>
+                  <option value="人工确认">标记人工确认</option>
+                </select>
+              </div>
+              <div class="rule-row-desc">
+                年限低于最低年限时按缺口线性扣分；处于最佳区间内得分最高，过高略微降权以避免与岗位阶段不匹配。
+              </div>
+            </div>
+
+            <!-- 技能匹配 -->
+            <div class="rule-group" data-key="skills">
+              <div class="rule-group-header">
+                <div class="rule-group-title">
+                  <span>技能关键词匹配</span>
+                  <span class="rule-tag">核心评分项</span>
+                </div>
+                <div class="rule-weight">
+                  权重
+                  <span class="weight-value" data-weight-display="skills">30%</span>
+                  <input type="range" min="10" max="40" step="1" value="30" data-weight-input="skills" />
+                </div>
+              </div>
+              <div class="rule-row">
+                <label>必须命中技能数</label>
+                <input type="number" min="0" value="3" data-field="skills.requiredCount" />
+
+                <label>技能池（逗号分隔）</label>
+                <input type="text" value="Java, Spring Boot, 微服务, MySQL, 分布式" data-field="skills.pool" />
+
+                <label>权重计算方式</label>
+                <select data-field="skills.mode">
+                  <option value="命中占比" selected>命中占比</option>
+                  <option value="TF-IDF">TF-IDF 权重</option>
+                  <option value="语义相似度">语义相似度</option>
+                </select>
+              </div>
+              <div class="rule-row-desc">
+                根据简历与技能池关键字的命中情况和语义相似度进行评分；必须命中技能缺失时将大幅扣分，以保证岗位核心能力匹配。
+              </div>
+            </div>
+
+            <!-- 行业 / 领域经验 -->
+            <div class="rule-group" data-key="domain">
+              <div class="rule-group-header">
+                <div class="rule-group-title">
+                  <span>行业 / 领域经验</span>
+                  <span class="rule-tag">加分项 · 非刚性</span>
+                </div>
+                <div class="rule-weight">
+                  权重
+                  <span class="weight-value" data-weight-display="domain">15%</span>
+                  <input type="range" min="0" max="25" step="1" value="15" data-weight-input="domain" />
+                </div>
+              </div>
+              <div class="rule-row">
+                <label>目标行业关键词</label>
+                <input type="text" value="互联网, SaaS, 金融科技" data-field="domain.keywords" />
+
+                <label>最低相关年限</label>
+                <input type="number" min="0" value="2" data-field="domain.minYears" />
+
+                <label>匹配度计算</label>
+                <select data-field="domain.mode">
+                  <option value="按年限分档" selected>按年限分档</option>
+                  <option value="语义相似度">语义相似度</option>
+                  <option value="二者综合">二者综合</option>
+                </select>
+              </div>
+              <div class="rule-row-desc">
+                候选人与目标行业/领域越接近、相关年限越长，得分越高；用于区分有同类业务经验的候选人。
+              </div>
+            </div>
+
+            <!-- 软性能力 -->
+            <div class="rule-group" data-key="softskill">
+              <div class="rule-group-header">
+                <div class="rule-group-title">
+                  <span>软性能力与加减分</span>
+                  <span class="rule-tag">AI语义理解</span>
+                </div>
+                <div class="rule-weight">
+                  权重
+                  <span class="weight-value" data-weight-display="softskill">10%</span>
+                  <input type="range" min="0" max="20" step="1" value="10" data-weight-input="softskill" />
+                </div>
+              </div>
+              <div class="rule-row">
+                <label>重点关注维度</label>
+                <input type="text" value="团队协作, 自驱力, 沟通表达" data-field="softskill.focus" />
+
+                <label>语义评分模型</label>
+                <select data-field="softskill.model">
+                  <option value="通用语义">通用语义模型</option>
+                  <option value="行业定制" selected>行业定制模型</option>
+                </select>
+
+                <label>加减分区间</label>
+                <input type="text" value="-10 ~ +10" data-field="softskill.range" />
+              </div>
+              <div class="rule-row-desc">
+                基于候选人项目描述、荣誉奖项等文本，评估其软性能力，作为绝对分值的加减项，以避免单一硬性条件导致的误判。
+              </div>
+              <div class="rule-footer">
+                <div class="rule-footer-left">
+                  <span class="badge-soft">自动识别简历文本情绪与价值观倾向</span>
+                  <span class="link-text">查看示例说明</span>
+                </div>
+                <div class="total-weight">
+                  当前总权重：<span id="totalWeight">100%</span>
+                </div>
+              </div>
+              <div class="rule-summary">
+                当总权重不为 100% 时，系统会自动进行归一化处理；推荐总权重控制在 80%~120% 范围内以便兼容加减分规则。
+              </div>
+            </div>
+          </div>
+
+          <!-- 底部操作按钮 -->
+          <div class="footer-actions">
+            <button class="btn-plain">取消</button>
+            <button class="btn-ghost-blue">保存为规则模版</button>
+            <button class="btn-solid-blue">下一步：AI 面试设置</button>
+          </div>
+        </div>
+
+        <!-- 右：实时预览 & 测试 -->
+        <div class="card preview-container">
+          <div class="card-header">
+            <div>
+              <div class="card-title">
+                <span>规则实时预览 & 测试</span>
+              </div>
+              <div class="card-subtitle">
+                根据左侧规则配置，对候选人简历进行星级匹配和百分制综合评分预估。
+              </div>
+            </div>
+            <div class="card-tools">
+              <span id="btnReset">恢复默认样例</span>
+            </div>
+          </div>
+          <div class="divider"></div>
+
+          <div class="preview-main">
+            <div class="preview-body">
+              <div class="preview-top">
+                <!-- 基本信息 -->
+                <div class="preview-meta">
+                  <div class="preview-meta-title">候选人简况（测试用）</div>
+                  <div class="preview-meta-row">
+                    <span>姓名</span>
+                    <span class="value" id="pName">张三</span>
+                  </div>
+                  <div class="preview-meta-row">
+                    <span>学历</span>
+                    <span class="value" id="pDegree">本科</span>
+                  </div>
+                  <div class="preview-meta-row">
+                    <span>总工作年限</span>
+                    <span class="value"><span id="pYears">5</span> 年</span>
+                  </div>
+                  <div class="preview-meta-row">
+                    <span>核心技能命中</span>
+                    <span class="value"><span id="pSkillHit">4</span>/<span id="pSkillTotal">5</span></span>
+                  </div>
+                  <div class="preview-meta-row">
+                    <span>目标行业经验</span>
+                    <span class="value"><span id="pDomainYears">3</span> 年</span>
+                  </div>
+                  <div class="preview-meta-row">
+                    <span>软性能力评价</span>
+                    <span class="value" id="pSoft">良好</span>
+                  </div>
+                </div>
+
+                <!-- 综合评分 -->
+                <div class="preview-score-box">
+                  <div class="preview-score-header">
+                    <div class="preview-score-title">
+                      <span>综合评分（百分制）</span>
+                      <span class="preview-score-tag">系统按权重自动计算</span>
+                    </div>
+                    <div class="preview-score-meta">
+                      规则版本：V1.0 · 适用于当前职位
+                    </div>
+                  </div>
+                  <div class="preview-score-main">
+                    <div class="score-circle">
+                      <div class="score-circle-inner">
+                        <span class="main" id="scorePercent">86</span>
+                        <span class="sub">分</span>
+                      </div>
+                    </div>
+                    <div class="score-detail">
+                      <div id="scoreComment">整体匹配度高，建议优先进入简历筛选通过列表。</div>
+                      <div class="score-bar-wrap">
+                        <div class="score-bar-inner" id="scoreBar"></div>
+                      </div>
+                      <div class="score-tags-row">
+                        <span class="score-chip" id="scoreBand">推荐通过</span>
+                        <span class="score-chip" id="scoreRuleSummary">已命中核心技能 & 年限达标</span>
+                        <span class="score-chip" id="scoreExtra">自动通过AI筛选</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 星级 & 日志 -->
+              <div class="preview-bottom">
+                <!-- 星级匹配 -->
+                <div class="preview-stars-card">
+                  <div class="preview-meta-title">星级匹配度</div>
+                  <div class="preview-stars-row">
+                    <div>
+                      <div class="star-display" id="starDisplay">
+                        ★★★★☆
+                      </div>
+                    </div>
+                    <div style="text-align:right;">
+                      <div>匹配度：<span id="matchPercent">86%</span></div>
+                      <div style="font-size:11px;color:#9aa5b1;">根据百分制得分自动映射到 1~5 星</div>
+                    </div>
+                  </div>
+                  <div class="preview-stars-desc" id="starDesc">
+                    80 分以上为 4 星及以上，建议推荐；60 分以下为 2 星及以下，建议淘汰或进入低优先级池。
+                  </div>
+                </div>
+
+                <!-- 评分日志 -->
+                <div class="preview-log-card">
+                  <div class="preview-meta-title">评分拆解日志</div>
+                  <div class="preview-log-list" id="logList">
+                    <!-- 动态填充 -->
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 测试输入 -->
+            <div class="test-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div>即时测试候选人画像</div>
+                <button class="btn-link" id="btnRandom">随机生成一位候选人</button>
+              </div>
+              <div class="test-row">
+                <label>学历</label>
+                <select id="tDegree">
+                  <option value="专科">专科</option>
+                  <option value="本科" selected>本科</option>
+                  <option value="硕士">硕士</option>
+                  <option value="博士">博士</option>
+                </select>
+
+                <label>总工作年限（年）</label>
+                <input type="number" min="0" id="tYears" value="5" />
+
+                <label>核心技能命中数 / 总数</label>
+                <input type="text" id="tSkills" value="4/5" />
+              </div>
+              <div class="test-row" style="margin-top:4px;">
+                <label>目标行业经验（年）</label>
+                <input type="number" min="0" id="tDomainYears" value="3" />
+
+                <label>软性能力评价</label>
+                <select id="tSoft">
+                  <option value="较弱">较弱</option>
+                  <option value="一般">一般</option>
+                  <option value="良好" selected>良好</option>
+                  <option value="突出">突出</option>
+                </select>
+
+                <div style="text-align:right;">
+                  <button class="btn-primary" id="btnEvaluate">根据当前规则进行评估</button>
+                </div>
+              </div>
+              <div class="test-tips">
+                说明：此处仅输入核心结构化特征，真实系统可对完整简历文本进行解析后自动填入，并支持人工调参对比结果。
+              </div>
+            </div>
+          </div>
+        </div>
+      </div> <!-- panel end -->
+    </div> <!-- content end -->
+  </div> <!-- main end -->
+</div>
+
+<script>
+  // === 简单规则模型 ===
+  const DEGREE_LEVEL = {
+    "专科": 1,
+    "本科": 2,
+    "硕士": 3,
+    "博士": 4
+  };
+
+  const state = {
+    weight: {
+      education: 25,
+      experience: 20,
+      skills: 30,
+      domain: 15,
+      softskill: 10
+    },
+    candidate: {
+      name: "张三",
+      degree: "本科",
+      years: 5,
+      skillHit: 4,
+      skillTotal: 5,
+      domainYears: 3,
+      soft: "良好"
+    }
+  };
+
+  const logListEl = document.getElementById("logList");
+
+  function updateWeightDisplays() {
+    const w = state.weight;
+    const keys = Object.keys(w);
+    let sum = 0;
+    keys.forEach(k => {
+      sum += w[k];
+      const el = document.querySelector(`[data-weight-display="${k}"]`);
+      if (el) {
+        el.textContent = w[k] + "%";
+      }
+    });
+    document.getElementById("totalWeight").textContent = sum + "%";
+  }
+
+  function clamp(num, min, max) {
+    return Math.min(max, Math.max(min, num));
+  }
+
+  function evaluateCandidate() {
+    const { weight, candidate } = state;
+    const logs = [];
+
+    // 归一化总权重
+    const totalWeight = weight.education + weight.experience + weight.skills + weight.domain + weight.softskill || 1;
+    const norm = key => weight[key] / totalWeight;
+
+    // 1. 学历评分
+    const minDegree = document.querySelector('[data-field="education.minDegree"]').value;
+    const preferDegree = document.querySelector('[data-field="education.preferDegree"]').value;
+    const failStrategyEdu = document.querySelector('[data-field="education.failStrategy"]').value;
+
+    const cLevel = DEGREE_LEVEL[candidate.degree] || 0;
+    const minLevel = DEGREE_LEVEL[minDegree] || 0;
+    const preferLevel = DEGREE_LEVEL[preferDegree] || 0;
+
+    let eduScore = 0;
+    if (cLevel < minLevel) {
+      if (failStrategyEdu === "强制淘汰") {
+        eduScore = 0;
+        logs.push(`学历：候选人为 ${candidate.degree}，低于最低要求 ${minDegree}，按规则直接判定为该项 0 分。`);
+      } else {
+        const gap = minLevel - cLevel;
+        eduScore = clamp(100 - gap * 40, 0, 100);
+        logs.push(`学历：候选人为 ${candidate.degree}，低于最低要求 ${minDegree}，按线性扣分后为 ${eduScore.toFixed(1)} 分。`);
+      }
+    } else {
+      if (cLevel >= preferLevel) {
+        eduScore = 100;
+        logs.push(`学历：候选人为 ${candidate.degree}，满足优先学历 ${preferDegree}，该项记为 100 分。`);
+      } else {
+        eduScore = 80;
+        logs.push(`学历：候选人为 ${candidate.degree}，介于最低学历 ${minDegree} 与优先学历 ${preferDegree} 之间，该项记为约 80 分。`);
+      }
+    }
+    const eduWeighted = eduScore * norm("education");
+
+    // 2. 工作年限
+    const minYears = parseFloat(document.querySelector('[data-field="experience.minYears"]').value) || 0;
+    const bestRangeText = document.querySelector('[data-field="experience.bestRange"]').value || "3-7";
+    const failStrategyExp = document.querySelector('[data-field="experience.failStrategy"]').value;
+    let [bestMin, bestMax] = bestRangeText.split("-").map(v => parseFloat(v.trim()) || 0);
+    if (bestMax <= bestMin) bestMax = bestMin + 3;
+
+    let expScore = 0;
+    if (candidate.years < minYears) {
+      if (failStrategyExp === "强制淘汰") {
+        expScore = 0;
+        logs.push(`工作年限：${candidate.years} 年低于最低要求 ${minYears} 年，按规则该项 0 分。`);
+      } else {
+        const ratio = candidate.years / Math.max(minYears, 1);
+        expScore = clamp(ratio * 70, 0, 70);
+        logs.push(`工作年限：${candidate.years} 年低于最低要求 ${minYears} 年，按线性扣分后为 ${expScore.toFixed(1)} 分。`);
+      }
+    } else if (candidate.years >= bestMin && candidate.years <= bestMax) {
+      expScore = 95;
+      logs.push(`工作年限：${candidate.years} 年处于最佳区间 ${bestMin}-${bestMax} 年，该项记为 95 分。`);
+    } else if (candidate.years > bestMax) {
+      const overRatio = clamp((candidate.years - bestMax) / Math.max(bestMax, 1), 0, 1);
+      expScore = clamp(95 - overRatio * 20, 60, 95);
+      logs.push(`工作年限：${candidate.years} 年高于最佳区间 ${bestMin}-${bestMax} 年，略微降权后为 ${expScore.toFixed(1)} 分。`);
+    } else {
+      expScore = 80;
+      logs.push(`工作年限：${candidate.years} 年略高于最低年限 ${minYears} 年，该项记为约 80 分。`);
+    }
+    const expWeighted = expScore * norm("experience");
+
+    // 3. 技能匹配
+    const requiredCount = parseFloat(document.querySelector('[data-field="skills.requiredCount"]').value) || 0;
+    const poolText = document.querySelector('[data-field="skills.pool"]').value || "";
+    const poolSize = poolText.split(",").filter(t => t.trim()).length || 1;
+    const mode = document.querySelector('[data-field="skills.mode"]').value;
+
+    const hit = candidate.skillHit;
+    const totalSkills = candidate.skillTotal || poolSize;
+    const hitRatio = clamp(hit / Math.max(totalSkills, 1), 0, 1);
+
+    let skillScore = 0;
+    if (hit < requiredCount) {
+      const missGap = requiredCount - hit;
+      skillScore = clamp(100 * hitRatio - missGap * 20, 0, 75);
+      logs.push(`技能匹配：核心技能命中 ${hit}/${totalSkills}，少于必须命中数 ${requiredCount}，该项得分 ${skillScore.toFixed(1)} 分。`);
+    } else {
+      if (mode === "命中占比") {
+        skillScore = clamp(70 + hitRatio * 30, 0, 100);
+      } else if (mode === "TF-IDF") {
+        skillScore = clamp(60 + hitRatio * 40, 0, 100);
+      } else {
+        skillScore = clamp(65 + hitRatio * 35, 0, 100);
+      }
+      logs.push(`技能匹配：核心技能命中 ${hit}/${totalSkills}，满足必须命中数 ${requiredCount}，依据模式「${mode}」得分 ${skillScore.toFixed(1)} 分。`);
+    }
+    const skillWeighted = skillScore * norm("skills");
+
+    // 4. 行业经验
+    const domainMinYears = parseFloat(document.querySelector('[data-field="domain.minYears"]').value) || 0;
+    const domainMode = document.querySelector('[data-field="domain.mode"]').value;
+
+    let domainScore = 0;
+    if (candidate.domainYears <= 0) {
+      domainScore = 10;
+      logs.push(`行业经验：无明确相关行业经历，作为弱相关记 10 分。`);
+    } else if (candidate.domainYears < domainMinYears) {
+      const ratio = candidate.domainYears / Math.max(domainMinYears, 1);
+      domainScore = clamp(ratio * 70, 20, 70);
+      logs.push(`行业经验：相关经历 ${candidate.domainYears} 年，低于建议年限 ${domainMinYears} 年，按比例得分 ${domainScore.toFixed(1)} 分。`);
+    } else {
+      if (domainMode === "按年限分档") {
+        if (candidate.domainYears >= domainMinYears && candidate.domainYears < domainMinYears + 2) {
+          domainScore = 85;
+        } else if (candidate.domainYears < domainMinYears + 5) {
+          domainScore = 95;
+        } else {
+          domainScore = 100;
+        }
+      } else if (domainMode === "语义相似度") {
+        domainScore = clamp(80 + Math.random() * 15, 80, 100);
+      } else {
+        const base = candidate.domainYears >= domainMinYears + 3 ? 95 : 85;
+        domainScore = clamp(base + Math.random() * 5, 80, 100);
+      }
+      logs.push(`行业经验：相关经历 ${candidate.domainYears} 年，满足建议年限 ${domainMinYears} 年以上，依据模式「${domainMode}」得分 ${domainScore.toFixed(1)} 分。`);
+    }
+    const domainWeighted = domainScore * norm("domain");
+
+    // 5. 软性能力
+    const softText = candidate.soft;
+    let softScoreBase;
+    switch (softText) {
+      case "较弱":
+        softScoreBase = 30;
+        break;
+      case "一般":
+        softScoreBase = 55;
+        break;
+      case "良好":
+        softScoreBase = 80;
+        break;
+      case "突出":
+        softScoreBase = 95;
+        break;
+      default:
+        softScoreBase = 65;
+    }
+    // 把软性能力转成 -10~+10 的加减分
+    let softAdjust = 0;
+    if (softScoreBase <= 40) {
+      softAdjust = -8;
+    } else if (softScoreBase <= 60) {
+      softAdjust = -2;
+    } else if (softScoreBase <= 85) {
+      softAdjust = +5;
+    } else {
+      softAdjust = +9;
+    }
+    const softScore = clamp(70 + softAdjust * 1.8, 40, 98);
+    logs.push(`软性能力：综合评价为「${softText}」，折算为加减分区间后，该项得分 ${softScore.toFixed(1)} 分（包含 ${softAdjust >= 0 ? "+" : ""}${softAdjust.toFixed(1)} 分影响）。`);
+
+    const softWeighted = softScore * norm("softskill");
+
+    // 总分 = 各项归一化权重 * 单项得分
+    let totalScore = eduWeighted + expWeighted + skillWeighted + domainWeighted + softWeighted;
+    totalScore = clamp(totalScore, 0, 100);
+
+    // 星级映射
+    let stars = 1;
+    if (totalScore >= 90) stars = 5;
+    else if (totalScore >= 80) stars = 4;
+    else if (totalScore >= 70) stars = 3;
+    else if (totalScore >= 60) stars = 2;
+    else stars = 1;
+
+    const starText = "★★★★★".slice(0, stars) + "☆☆☆☆☆".slice(0, 5 - stars);
+
+    // band & 评论
+    let band, comment, extra, ruleSummary;
+    if (totalScore >= 90) {
+      band = "强烈推荐";
+      comment = "候选人各项核心条件均高度匹配，可直接进入面试阶段。";
+      ruleSummary = "学历与技能高度匹配";
+      extra = "自动加入优先面试池";
+    } else if (totalScore >= 80) {
+      band = "推荐通过";
+      comment = "整体匹配度高，建议优先通过简历筛选并安排首轮沟通。";
+      ruleSummary = "关键技能命中 & 年限达标";
+      extra = "自动通过 AI 筛选";
+    } else if (totalScore >= 70) {
+      band = "谨慎推荐";
+      comment = "部分关键条件存在轻微不足，可结合业务方反馈决定是否进入备选。";
+      ruleSummary = "基础条件满足，技能略有缺口";
+      extra = "进入备选候选人池";
+    } else if (totalScore >= 60) {
+      band = "待观察";
+      comment = "与岗位匹配度一般，建议暂不推荐，仅在缺乏候选人时再行评估。";
+      ruleSummary = "多项条件存在偏差";
+      extra = "标记为低优先级";
+    } else {
+      band = "建议淘汰";
+      comment = "硬性条件或关键技能与岗位差距较大，建议不进入后续流程。";
+      ruleSummary = "核心条件不满足";
+      extra = "自动进入淘汰列表";
+    }
+
+    // === UI 更新 ===
+    document.getElementById("scorePercent").textContent = Math.round(totalScore);
+    document.getElementById("scoreBar").style.width = totalScore + "%";
+    document.getElementById("scoreComment").textContent = comment;
+    document.getElementById("scoreBand").textContent = band;
+    document.getElementById("scoreRuleSummary").textContent = ruleSummary;
+    document.getElementById("scoreExtra").textContent = extra;
+
+    document.getElementById("matchPercent").textContent = Math.round(totalScore) + "%";
+    const starDispEl = document.getElementById("starDisplay");
+    let starHtml = "";
+    for (let i = 0; i < 5; i++) {
+      if (i < stars) {
+        starHtml += "★";
+      } else {
+        starHtml += "<span class='inactive'>★</span>";
+      }
+    }
+    starDispEl.innerHTML = starHtml;
+    document.getElementById("starDesc").textContent =
+      `当前综合得分约为 ${Math.round(totalScore)} 分，自动映射为 ${stars} 星匹配度（${band}）。`;
+
+    // 更新候选人信息展示
+    document.getElementById("pName").textContent = candidate.name;
+    document.getElementById("pDegree").textContent = candidate.degree;
+    document.getElementById("pYears").textContent = candidate.years;
+    document.getElementById("pSkillHit").textContent = candidate.skillHit;
+    document.getElementById("pSkillTotal").textContent = candidate.skillTotal;
+    document.getElementById("pDomainYears").textContent = candidate.domainYears;
+    document.getElementById("pSoft").textContent = candidate.soft;
+
+    // 日志渲染
+    logListEl.innerHTML = "";
+    logs.forEach((t, idx) => {
+      const div = document.createElement("div");
+      div.className = "preview-log-item";
+      div.textContent = `${idx + 1}. ${t}`;
+      logListEl.appendChild(div);
+    });
+    const finalLine = document.createElement("div");
+    finalLine.className = "preview-log-item";
+    finalLine.style.marginTop = "4px";
+    finalLine.style.color = "#1c93ff";
+    finalLine.textContent =
+      `综合：按配置的权重归一化后，得到总分 ${totalScore.toFixed(1)} 分，对应 ${stars} 星「${band}」。`;
+    logListEl.appendChild(finalLine);
+  }
+
+  // === 事件绑定 ===
+
+  // 权重滑块
+  document.querySelectorAll('input[type="range"][data-weight-input]').forEach(input => {
+    input.addEventListener("input", () => {
+      const key = input.getAttribute("data-weight-input");
+      state.weight[key] = Number(input.value);
+      updateWeightDisplays();
+      evaluateCandidate();
+    });
+  });
+
+  // 测试按钮
+  document.getElementById("btnEvaluate").addEventListener("click", () => {
+    const degree = document.getElementById("tDegree").value;
+    const years = Number(document.getElementById("tYears").value) || 0;
+    const skillStr = document.getElementById("tSkills").value.trim();
+    let hit = 0, total = 0;
+    if (skillStr.includes("/")) {
+      const [h, t] = skillStr.split("/");
+      hit = Number(h.trim()) || 0;
+      total = Number(t.trim()) || 0;
+    } else {
+      hit = Number(skillStr) || 0;
+      total = hit;
+    }
+    const domainYears = Number(document.getElementById("tDomainYears").value) || 0;
+    const soft = document.getElementById("tSoft").value;
+
+    state.candidate = {
+      ...state.candidate,
+      degree,
+      years,
+      skillHit: hit,
+      skillTotal: total || 1,
+      domainYears,
+      soft
+    };
+    evaluateCandidate();
+  });
+
+  // 随机生成候选人
+  document.getElementById("btnRandom").addEventListener("click", () => {
+    const degrees = ["专科", "本科", "硕士", "博士"];
+    const softArr = ["较弱", "一般", "良好", "突出"];
+    const names = ["李雷", "韩梅梅", "王小明", "赵六", "陈晓", "孙悟空", "林静", "周一", "钱二", "吴九"];
+
+    const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+    const name = rand(names);
+    const degree = rand(degrees);
+    const years = Math.floor(Math.random() * 13); // 0-12
+    const totalSkills = 5;
+    const hit = Math.floor(Math.random() * (totalSkills + 1));
+    const domainYears = Math.floor(Math.random() * 8); // 0-7
+    const soft = rand(softArr);
+
+    state.candidate = {
+      name,
+      degree,
+      years,
+      skillHit: hit,
+      skillTotal: totalSkills,
+      domainYears,
+      soft
+    };
+
+    // 同步到输入框
+    document.getElementById("tDegree").value = degree;
+    document.getElementById("tYears").value = years;
+    document.getElementById("tSkills").value = `${hit}/${totalSkills}`;
+    document.getElementById("tDomainYears").value = domainYears;
+    document.getElementById("tSoft").value = soft;
+
+    evaluateCandidate();
+  });
+
+  // 恢复默认
+  document.getElementById("btnReset").addEventListener("click", () => {
+    state.weight = { education: 25, experience: 20, skills: 30, domain: 15, softskill: 10 };
+    state.candidate = {
+      name: "张三",
+      degree: "本科",
+      years: 5,
+      skillHit: 4,
+      skillTotal: 5,
+      domainYears: 3,
+      soft: "良好"
+    };
+
+    // 滑块复位
+    document.querySelectorAll('input[type="range"][data-weight-input]').forEach(input => {
+      const key = input.getAttribute("data-weight-input");
+      input.value = state.weight[key];
+    });
+    // 测试输入复位
+    document.getElementById("tDegree").value = state.candidate.degree;
+    document.getElementById("tYears").value = state.candidate.years;
+    document.getElementById("tSkills").value = `${state.candidate.skillHit}/${state.candidate.skillTotal}`;
+    document.getElementById("tDomainYears").value = state.candidate.domainYears;
+    document.getElementById("tSoft").value = state.candidate.soft;
+
+    updateWeightDisplays();
+    evaluateCandidate();
+  });
+
+  // 初始渲染
+  updateWeightDisplays();
+  evaluateCandidate();
+</script>
+</body>
+</html>
